@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Monthly Expense Chart</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#f2f6ff;
+  text-align:center;
+}
+
+.container{
+  width:750px;
+  margin:75px auto;
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  box-shadow:0 0 10px #aaa;
+}
+
+.back-btn{
+  position:absolute;
+  top:15px;
+  left:15px;
+  background:#007BFF;
+  color:white;
+  border-radius:50%;
+  padding:8px 12px;
+  border:none;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<button class="back-btn" onclick="goBack()">←</button>
+
+<div class="container">
+  <h2 id="title"></h2>
+  <canvas id="barChart"></canvas>
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("monthData")) || {};
+let selectedMonth = localStorage.getItem("chartMonth");
+
+document.getElementById("title").innerText = selectedMonth + " Expense Chart";
+
+let records = data[selectedMonth].records || [];
+
+let labels = records.map(r => r.date);
+let values = records.map(r => r.expense);
+
+const ctx = document.getElementById("barChart");
+
+new Chart(ctx, {
+  type: "bar",
+  data: {
+    labels: labels,
+    datasets: [{
+      label: "Daily Expense",
+      data: values,
+      backgroundColor: "#007BFF"
+    }]
+  },
+  options: {
+    responsive: true,
+    scales: {
+      y: {
+        beginAtZero: true
+      }
+    }
+  }
+});
+
+function goBack(){
+    const params=new URLSearchParams(window.location.search);
+    const month=params.get("month");
+  window.location.href="task3.html?month";
+}
+
+
+</script>
+
+</body>
+</html>

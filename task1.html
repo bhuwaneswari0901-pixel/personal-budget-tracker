@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Month Expense Tracker</title>
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#f2f6ff;
+  text-align:center;
+}
+
+.container{
+  width:400px;
+  margin:50px auto;
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  box-shadow:0 0 10px #aaa;
+}
+
+.dash-back-btn{
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  background: #007BFF;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  padding: 8px 12px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button{
+  padding:10px 15px;
+  margin:5px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  background:#007BFF;
+  color:white;
+}
+
+input{
+  width:90%;
+  padding:8px;
+  margin:5px 0;
+}
+
+.hidden{ display:none; }
+
+.month-btn{
+  width:120px;
+}
+
+.back-btn{
+  position:absolute;
+  top:15px;
+  left:15px;
+  background:#007BFF;
+  color:white;
+  border-radius:50%;
+  padding:8px 12px;
+}
+
+.ai-popup{
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+.ai-popup.hidden{display:none}
+
+.ai-card{
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 0 20px red;
+}
+
+.animate{
+  animation: shake 0.4s ease-in-out 3, pulse 1s infinite;
+}
+
+@keyframes shake{
+  0%{transform:translateX(0);}
+  25%{transform:translateX(-5px);}
+  50%{transform:translateX(5px);}
+  75%{transform:translateX(-5px);}
+  100%{transform:translateX(0);}
+}
+
+@keyframes pulse{
+  0%{box-shadow:0 0 10px red;}
+  50%{box-shadow: 0 0 25px orange;}
+  100%{box-shadow: 0 0 10px red;}
+}
+</style>
+</head>
+
+<body>
+
+<button class="back-btn hidden" id="backBtn" onclick="goBack()">←</button>
+
+<div class="container">
+
+<!-- MONTH SELECTION -->
+<div id="monthSection">
+  <button class="dash-back-btn" onclick="goDashboard()">←</button>
+  <h2>Select Month</h2>
+  <button class="month-btn" onclick="selectMonth('January')">January</button>
+  <button class="month-btn" onclick="selectMonth('February')">February</button>
+  <button class="month-btn" onclick="selectMonth('March')">March</button>
+  <button class="month-btn" onclick="selectMonth('April')">April</button><br>
+  <button class="month-btn" onclick="selectMonth('May')">May</button>
+  <button class="month-btn" onclick="selectMonth('June')">June</button>
+  <button class="month-btn" onclick="selectMonth('July')">July</button>
+  <button class="month-btn" onclick="selectMonth('August')">August</button><br>
+  <button class="month-btn" onclick="selectMonth('September')">September</button>
+  <button class="month-btn" onclick="selectMonth('October')">October</button>
+  <button class="month-btn" onclick="selectMonth('November')">November</button>
+  <button class="month-btn" onclick="selectMonth('December')">December</button>
+</div>
+
+<!-- INCOME & BUDGET -->
+<div id="setupSection" class="hidden">
+  <h2 id="monthTitle"></h2>
+  <input id="income" placeholder="Enter Income"><br>
+  <input id="budget" placeholder="Enter Budget"><br>
+  <button onclick="saveSetup()">Save & Continue</button>
+</div>
+
+<!-- EXPENSE INPUT -->
+<div id="expenseSection" class="hidden">
+  <h2 id="expenseMonth"></h2>
+  <label>Select Date:</label><br>
+  <input type="date" id="date"><br><br>
+
+  <input class="exp" placeholder="Food Expense"><br>
+  <input class="exp" placeholder="Travel Expense"><br>
+  <input class="exp" placeholder="Rent Expense"><br>
+  <input class="exp" placeholder="Shopping Expense"><br>
+  <input class="exp" placeholder="Other Expense"><br>
+
+  <button onclick="saveExpense()">Save Expense</button>
+
+  <div id="result"></div>
+</div>
+
+</div>
+
+<!-- AI POPUP -->
+<div id="aiPopup" class="ai-popup hidden">
+  <div class="ai-card animate">
+    <h2>⚠ Alert</h2>
+    <p>Your expenses crossed the budget limit!</p>
+    <button onclick="closeAIPopup()">OK</button>
+  </div>
+</div>
+<script>
+let selectedMonth = "";
+let data = JSON.parse(localStorage.getItem("monthData")) || {};
+
+function selectMonth(month){
+  selectedMonth = month;
+  document.getElementById("monthSection").classList.add("hidden");
+  document.getElementById("backBtn").classList.remove("hidden");
+
+  if(!data[month]){
+    document.getElementById("setupSection").classList.remove("hidden");
+    document.getElementById("monthTitle").innerText = "Setup for " + month;
+  } else {
+    document.getElementById("expenseSection").classList.remove("hidden");
+    document.getElementById("expenseMonth").innerText = "Enter Expense for " + month;
+  }
+}
+
+function saveSetup(){
+  let income = Number(document.getElementById("income").value);
+  let budget = Number(document.getElementById("budget").value);
+
+  if(income=="" || budget==""){
+    alert("Enter Income and Budget");
+    return;
+  }
+
+  data[selectedMonth] = {
+    income: income,
+    budget: budget,
+    records: [],
+    balance: income
+  };
+
+  localStorage.setItem("monthData", JSON.stringify(data));
+
+  document.getElementById("setupSection").classList.add("hidden");
+  document.getElementById("expenseSection").classList.remove("hidden");
+  document.getElementById("expenseMonth").innerText = "Enter Expense for " + selectedMonth;
+}
+
+function saveExpense(){
+  let date = document.getElementById("date").value;
+  if(date==""){
+    alert("Select Date");
+    return;
+  }
+
+  let exps = document.getElementsByClassName("exp");
+  let total = 0;
+  for(let i=0;i<exps.length;i++){
+    total += Number(exps[i].value || 0);
+  }
+
+  let prevBalance = data[selectedMonth].balance;
+  let newBalance = prevBalance - total;
+
+  // Budget limit balance = Income - Budget
+  let budgetLimitBalance = data[selectedMonth].income - data[selectedMonth].budget;
+
+  let status = "";
+  if(newBalance < budgetLimitBalance){
+    status = "Budget Exceeded";
+  } else {
+    status = "Within Budget";
+  }
+
+  data[selectedMonth].records.push({
+    date: date,
+    expense: total,
+    balance: newBalance,
+    status: status
+  });
+
+  data[selectedMonth].balance = newBalance;
+
+  localStorage.setItem("monthData", JSON.stringify(data));
+
+  document.getElementById("result").innerHTML = `
+    <hr>
+    Income: ${data[selectedMonth].income}<br>
+    Budget: ${data[selectedMonth].budget}<br>
+    Today's Expense: ${total}<br>
+    Remaining Balance: ${newBalance}<br>
+    Budget Limit Balance: ${budgetLimitBalance}<br>
+    Status: <b>${status}</b>
+  `;
+
+  for(let i=0;i<exps.length;i++){
+    exps[i].value="";
+  }
+
+  if(newBalance < budgetLimitBalance){
+    document.getElementById("aiPopup").classList.remove("hidden");
+  }
+}
+function goBack(){
+  document.getElementById("monthSection").classList.remove("hidden");
+  document.getElementById("setupSection").classList.add("hidden");
+  document.getElementById("expenseSection").classList.add("hidden");
+  document.getElementById("backBtn").classList.add("hidden");
+}
+
+function goDashboard(){
+  window.location.href="dashboard.html";
+}
+
+function closeAIPopup(){
+  document.getElementById("aiPopup").classList.add("hidden");
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js"></script>
+</head>
+<body style="background-image:url('https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1470&q=80')">
+<button class="back-btn" onclick="goBack()">&#8592</button>
+<div class="overlay"></div>
+
+<div class="box" style="margin:auto; margin-top:15%;">
+<h2 id="title">Login</h2>
+
+<form onsubmit="return auth(event)">
+<input id="user" placeholder="Username" required>
+<input id="pass" type="password" placeholder="Password" required>
+<button id="btn">Login</button>
+</form>
+
+<p class="toggle" onclick="toggleForm()">Create Account</p>
+</div>
+
+</body>
+</html>

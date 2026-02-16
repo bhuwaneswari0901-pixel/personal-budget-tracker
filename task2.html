@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Historical Analysis</title>
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#f2f6ff;
+}
+
+.container{
+  width:400px;
+  margin:50px auto;
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  box-shadow:0 0 10px #aaa;
+  position:relative;
+  text-align:center;
+}
+
+button{
+  padding:10px 15px;
+  margin:5px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  background:#007BFF;
+  color:white;
+}
+
+.month-btn{
+  width:120px;
+}
+
+.hidden{ display:none; }
+
+/* 🔹 TOP CORNER ARROW */
+.corner-back{
+  position:fixed;
+  top:15px;
+  left:15px;
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  background:#007BFF;
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+  cursor:pointer;
+}
+
+/* 🔹 HISTORY */
+.history-grid{
+  display:grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap:10px;
+  margin-top:10px;
+}
+
+.history-card{
+  background:#eef3ff;
+  padding:10px;
+  border-radius:10px;
+  position:relative;
+  font-size:14px;
+  text-align:left;
+}
+
+.close-btn{
+  position:absolute;
+  top:5px;
+  right:5px;
+  width:22px;
+  height:22px;
+  border-radius:50%;
+  background:red;
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:14px;
+  cursor:pointer;
+}
+
+.summary{
+  background:#dfe9ff;
+  padding:10px;
+  border-radius:10px;
+  margin-top:10px;
+}
+
+.delete-month{
+  background:#dc3545;
+  margin-top:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- 🔹 CORNER ARROW -->
+<div class="corner-back" id="cornerBack" onclick="handleBack()">←</div>
+
+<!-- MONTH SELECTION -->
+<div id="monthSection">
+  <h2>Select Month</h2>
+  <button class="month-btn" onclick="selectMonth('January')">January</button>
+  <button class="month-btn" onclick="selectMonth('February')">February</button>
+  <button class="month-btn" onclick="selectMonth('March')">March</button>
+  <button class="month-btn" onclick="selectMonth('April')">April</button><br>
+  <button class="month-btn" onclick="selectMonth('May')">May</button>
+  <button class="month-btn" onclick="selectMonth('June')">June</button>
+  <button class="month-btn" onclick="selectMonth('July')">July</button>
+  <button class="month-btn" onclick="selectMonth('August')">August</button><br>
+  <button class="month-btn" onclick="selectMonth('September')">September</button>
+  <button class="month-btn" onclick="selectMonth('October')">October</button>
+  <button class="month-btn" onclick="selectMonth('November')">November</button>
+  <button class="month-btn" onclick="selectMonth('December')">December</button>
+</div>
+
+<!-- HISTORY SECTION -->
+<div id="historySection" class="hidden">
+  <h2 id="monthTitle"></h2>
+  <div class="summary" id="summary"></div>
+  <div class="history-grid" id="historyList"></div>
+  <button class="delete-month" onclick="deleteMonth()">Delete This Month History</button>
+</div>
+
+</div>
+
+<script>
+let selectedMonth = "";
+let data = JSON.parse(localStorage.getItem("monthData")) || {};
+let currentView = "month"; // month | history
+
+function selectMonth(month){
+  selectedMonth = month;
+  currentView = "history";
+
+  document.getElementById("monthSection").classList.add("hidden");
+  document.getElementById("historySection").classList.remove("hidden");
+  document.getElementById("monthTitle").innerText = month + " History";
+  showHistory();
+}
+
+function showHistory(){
+  let historyList = document.getElementById("historyList");
+  let summary = document.getElementById("summary");
+  historyList.innerHTML = "";
+
+  if(!data[selectedMonth]){
+    summary.innerHTML = "<b>No history found</b>";
+    return;
+  }
+
+  summary.innerHTML = `
+    <b>Income:</b> ${data[selectedMonth].income}<br>
+    <b>Budget:</b> ${data[selectedMonth].budget}<br>
+    <b>Remaining Balance:</b> ${data[selectedMonth].balance}
+  `;
+
+  data[selectedMonth].records.forEach((r,i)=>{
+    historyList.innerHTML += `
+      <div class="history-card">
+        <div class="close-btn" onclick="deleteRecord(${i})">×</div>
+        <b>Date:</b> ${r.date}<br>
+        <b>Expense:</b> ${r.expense}<br>
+        <b>Balance:</b> ${r.balance}
+      </div>
+    `;
+  });
+}
+
+function deleteRecord(index){
+  data[selectedMonth].records.splice(index,1);
+
+  let bal = data[selectedMonth].income;
+  data[selectedMonth].records.forEach(r=>{
+    bal -= r.expense;
+    r.balance = bal;
+  });
+  data[selectedMonth].balance = bal;
+
+  localStorage.setItem("monthData", JSON.stringify(data));
+  showHistory();
+}
+
+function deleteMonth(){
+  if(confirm("Delete entire month history?")){
+    delete data[selectedMonth];
+    localStorage.setItem("monthData", JSON.stringify(data));
+    backToMonth();
+  }
+}
+
+function backToMonth(){
+  currentView = "month";
+  document.getElementById("historySection").classList.add("hidden");
+  document.getElementById("monthSection").classList.remove("hidden");
+}
+
+function handleBack(){
+  if(currentView === "history"){
+    backToMonth();   // 🔹 arrow → month
+  } else {
+    window.location.href = "dashboard.html"; // 🔹 arrow → dashboard
+  }
+}
+
+</script>
+
+</body>
+</html>
